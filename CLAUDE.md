@@ -4,15 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**NuvTools.Common** is a cross-platform utility library for .NET 8, 9, and 10. It provides reusable components, extension methods, and helpers for Web, Desktop, and Mobile (MAUI) applications. The library is published as a NuGet package with strong-name signing.
+**NuvTools.Common** is a cross-platform utility library for .NET 8, 9, 10, and 11. It provides reusable components, extension methods, and helpers for Web, Desktop, and Mobile (MAUI) applications. The library is published as a NuGet package with strong-name signing.
 
 **Key Facts:**
-- Multi-targets: `net8`, `net9`, `net10.0`
-- Single dependency: `Microsoft.Extensions.Logging.Abstractions`
+- Multi-targets: `net8.0`, `net9.0`, `net10.0`, `net11.0` (building requires the .NET 11 SDK)
+- Single dependency: `Microsoft.Extensions.Logging.Abstractions`, referenced per target framework from that framework's own .NET line (`net8.0` → 8.0.x, `net9.0` → 9.0.x, `net10.0` → 10.0.x, `net11.0` → 11.0.x)
 - Strong-named assembly (NuvTools.Common.snk)
 - Nullable reference types enabled
 - Uses latest C# language version
-- Current version: 10.0.0
+- Current version: 11.0.0 (major version follows the newest supported .NET)
 
 ## Build & Test Commands
 
@@ -232,11 +232,11 @@ This library generates XML documentation files (`GenerateDocumentationFile=True`
 ## Testing Framework
 
 Tests use **NUnit** with these packages:
-- NUnit 4.4.0
-- NUnit3TestAdapter 5.2.0
-- Microsoft.NET.Test.Sdk 18.0.1
+- NUnit 5.0.0
+- NUnit3TestAdapter 6.3.1
+- Microsoft.NET.Test.Sdk 18.12.0
 
-Test project targets `net10.0` only (no multi-targeting needed for tests).
+Test project targets `net10.0` and `net11.0`.
 
 ## Key Design Principles
 

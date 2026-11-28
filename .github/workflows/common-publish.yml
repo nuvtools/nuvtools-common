@@ -36,6 +36,6 @@ jobs:
       project: src/NuvTools.Common/NuvTools.Common.csproj
       package-id: NuvTools.Common
       tag-prefix: common-v
-      target-frameworks: "net8.0 net9.0 net10.0"
+      target-frameworks: "net8.0 net9.0 net10.0 net11.0"
       push: ${{ inputs.push == true }}
     secrets: inherit

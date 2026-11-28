@@ -3,7 +3,7 @@
 [![NuGet](https://img.shields.io/nuget/v/NuvTools.Common.svg)](https://www.nuget.org/packages/NuvTools.Common/)
 [![License](https://img.shields.io/github/license/nuvtools/nuvtools-common.svg)](LICENSE)
 
-A cross-platform utility library for .NET 8, 9, and 10, designed to streamline development for Web, Desktop, and Mobile (MAUI) applications.
+A cross-platform utility library for .NET 8, 9, 10, and 11, designed to streamline development for Web, Desktop, and Mobile (MAUI) applications.
 
 ## Installation
 
@@ -311,18 +311,20 @@ var deserialized = json.Deserialize<MyObject>();
 ✅ **Cross-Platform** - Works on Windows, Linux, and macOS
 ✅ **Well-Documented** - Complete XML documentation for IntelliSense
 ✅ **Battle-Tested** - Strong-named, production-ready code
-✅ **Multi-Targeted** - Supports .NET 8, 9, and 10
+✅ **Multi-Targeted** - Supports .NET 8, 9, 10, and 11
 
 ## Supported Frameworks
 
 - .NET 8.0
 - .NET 9.0
 - .NET 10.0
+- .NET 11.0
 
 ## Requirements
 
 - No external dependencies (except `Microsoft.Extensions.Logging.Abstractions` for logging integration)
 - Works with Web, Desktop, Console, and MAUI applications
+- Building this repository requires the .NET 11 SDK (consuming the package works on any of .NET 8–11)
 
 ## Documentation
 
