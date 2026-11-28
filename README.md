@@ -65,29 +65,23 @@ else
 
 ### 2. Timezone-Aware Date/Time Service
 
-Cross-platform timezone handling with dependency injection support.
+The clock comes from `System.TimeProvider`; the service adds a configured time zone for the time people live by.
 
 ```csharp
 using NuvTools.Common.Dates;
 using NuvTools.Common.Dates.Enumerations;
 
-// Configure in DI container
+// Registers IDateTimeService and, if none is registered yet, TimeProvider.System
 services.AddDateTimeService(TimeZoneRegion.Brasilia);
 
-// Use in your service
-public class OrderService
+public class InvoiceService(IDateTimeService dateTime)
 {
-    private readonly IDateTimeService _dateTime;
+    public bool IsOverdue(DateOnly dueDate) => dueDate < dateTime.Today; // today in Brasília, not the server's UTC date
 
-    public OrderService(IDateTimeService dateTime)
+    public void Stamp(Invoice invoice)
     {
-        _dateTime = dateTime;
-    }
-
-    public void CreateOrder()
-    {
-        var orderTime = _dateTime.Now; // Local time in Brasilia
-        var utcTime = _dateTime.UtcNow; // Always UTC
+        invoice.IssuedAt = dateTime.UtcNowOffset;                        // store instants in UTC
+        invoice.PrintedTime = dateTime.ConvertFromUtc(invoice.IssuedAt); // same instant at -03:00, for display
     }
 }
 
@@ -95,10 +89,15 @@ public class OrderService
 var localTime = DateTime.UtcNow.ToTimeZone(TimeZoneRegion.Tokyo, UtcDirection.FromUtc);
 ```
 
+**Testing:** register a `FakeTimeProvider` (Microsoft.Extensions.TimeProvider.Testing) before `AddDateTimeService`,
+or pass one to `new SystemDateTimeService(region, timeProvider)`, and move the clock with `Advance`.
+
 **Features:**
-- 19 predefined timezone regions (Brasilia, UTC, Tokyo, NYC, London, etc.)
+- Instants (`UtcNowOffset`, `NowOffset`, the `DateTimeOffset` conversions) keep their offset; `Now` and the
+  `DateTime` conversions are the region's wall-clock time
+- `Today` (`DateOnly`) and `TimeZone` (`TimeZoneInfo`) for the configured region
+- 20 predefined timezone regions (Brasilia, UTC, Tokyo, NYC, London, etc.), resolved once and cached
 - Automatic Windows/IANA timezone ID mapping
-- `IDateTimeService` abstraction for testability
 - Custom UTC offset support
 
 ### 3. Enhanced Enum Support

@@ -1,4 +1,5 @@
 ﻿using NuvTools.Common.Dates.Enumerations;
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Runtime.InteropServices;
 
@@ -28,11 +29,19 @@ public static class TimeZoneExtensions
 
         return utcDirection switch
         {
+            // A local-kind value is already an instant: convert it straight to the target zone.
             UtcDirection.FromUtc => value.Kind == DateTimeKind.Local
-                ? value.ToTimeZone(timeZoneRegion, offsetMinutes: offsetMinutes)
-                : TimeZoneInfo.ConvertTimeFromUtc(value, timeZoneInfo),
+                ? TimeZoneInfo.ConvertTime(value, timeZoneInfo)
+                : TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(value, DateTimeKind.Utc), timeZoneInfo),
 
-            UtcDirection.ToUtc => TimeZoneInfo.ConvertTimeToUtc(value, timeZoneInfo),
+            // A UTC-kind value needs no conversion, and a local-kind one is converted from the machine's zone;
+            // TimeZoneInfo.ConvertTimeToUtc throws on both when the source zone is another one.
+            UtcDirection.ToUtc => value.Kind switch
+            {
+                DateTimeKind.Utc => value,
+                DateTimeKind.Local => value.ToUniversalTime(),
+                _ => TimeZoneInfo.ConvertTimeToUtc(value, timeZoneInfo)
+            },
 
             _ => TimeZoneInfo.ConvertTime(value, timeZoneInfo)
         };
@@ -90,19 +99,19 @@ public static class TimeZoneExtensions
         { TimeZoneRegion.NewZealand, ("New Zealand Standard Time", "Pacific/Auckland") }
     };
 
+    private static readonly ConcurrentDictionary<TimeZoneRegion, TimeZoneInfo> _resolved = new();
+
     /// <summary>
-    /// Returns the <see cref="TimeZoneInfo"/> for a given region, respecting the OS platform.
+    /// Returns the <see cref="TimeZoneInfo"/> for a given region, respecting the OS platform. Resolved once per
+    /// region and reused.
     /// </summary>
     public static TimeZoneInfo GetTimeZoneInfo(this TimeZoneRegion region)
     {
         if (!_timeZoneMap.TryGetValue(region, out var ids))
             throw new ArgumentOutOfRangeException(nameof(region), region, "Unsupported timezone region.");
 
-        var timeZoneId = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
-            ? ids.WindowsId
-            : ids.IanaId;
-
-        return TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+        return _resolved.GetOrAdd(region, _ => TimeZoneInfo.FindSystemTimeZoneById(
+            RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? ids.WindowsId : ids.IanaId));
     }
 
     /// <summary>
